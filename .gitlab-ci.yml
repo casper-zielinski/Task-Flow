@@ -1,0 +1,50 @@
+# Backend CI: runs the tests on every push to main (including merges),
+# on merge requests and on manual runs, and stores JAR + test reports as artifacts.
+
+stages:
+  - test
+
+backend-test:
+  stage: test
+  image: eclipse-temurin:21-jdk-noble
+
+  # TaskflowApplicationTests (@SpringBootTest) needs a real PostgreSQL database
+  services:
+    - name: postgres:17.7
+      alias: postgres
+
+  variables:
+    POSTGRES_DB: taskflow_db
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: postgres
+    # in GitLab the service is reachable as "postgres", not "localhost" (application.properties)
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taskflow_db
+    # keep the Maven wrapper and the dependencies inside the project, so they can be cached
+    MAVEN_USER_HOME: $CI_PROJECT_DIR/.m2
+    MAVEN_OPTS: -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository
+
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH   # every push to main, including merges
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "web"              # "Run pipeline" button
+
+  cache:
+    key:
+      files:
+        - backend/pom.xml
+    paths:
+      - .m2/
+
+  script:
+    - cd backend
+    - ./mvnw -B verify
+
+  artifacts:
+    name: taskflow-backend-$CI_PIPELINE_IID
+    when: always            # also when tests fail (the JAR only exists on success)
+    expire_in: 30 days
+    paths:
+      - backend/target/surefire-reports/
+      - backend/target/*.jar
+    reports:
+      junit: backend/target/surefire-reports/TEST-*.xml   # shows results in the "Tests" tab
