@@ -13,11 +13,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/tasks")
-public class TaskController {
+public class TaskMutationController {
 
     private final TaskMutationService taskMutationService;
 
-    public TaskController(TaskMutationService taskMutationService) {
+    public TaskMutationController(TaskMutationService taskMutationService) {
         this.taskMutationService = taskMutationService;
     }
 

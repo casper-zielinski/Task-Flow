@@ -33,7 +33,7 @@ public class TaskQueryController {
     }
 
     /**
-     * {@code GET /api/tasks}: returns the tasks, sorted by priority and then by due date.
+     * {@code GET /api/v1/tasks}: returns the tasks, sorted by priority and then by due date.
      *
      * @param status   optional status filter
      * @param priority optional priority filter
@@ -51,7 +51,7 @@ public class TaskQueryController {
     }
 
     /**
-     * {@code GET /api/tasks/stats}: returns the number of tasks per status and the number of overdue tasks.
+     * {@code GET /api/v1/tasks/stats}: returns the number of tasks per status and the number of overdue tasks.
      *
      * @return the statistics
      */
@@ -61,7 +61,7 @@ public class TaskQueryController {
     }
 
     /**
-     * {@code GET /api/tasks/{id}}: returns a single task including its status history.
+     * {@code GET /api/v1/tasks/{id}}: returns a single task including its status history.
      *
      * @param id ID of the task
      * @return the task

@@ -4,13 +4,13 @@ info:
   description: REST API of TaskFlow, a task management system for personal tasks.
   version: 0.2.0
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:8080/api/v1
     description: Local development
 tags:
   - name: Tasks
     description: Manage tasks
 paths:
-  /api/tasks:
+  /tasks:
     get:
       tags: [Tasks]
       summary: Get all tasks
@@ -74,7 +74,7 @@ paths:
                 $ref: '#/components/schemas/Task'
         '400':
           $ref: '#/components/responses/BadRequest'
-  /api/tasks/stats:
+  /tasks/stats:
     get:
       tags: [Tasks]
       summary: Get task statistics
@@ -86,7 +86,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskStats'
-  /api/tasks/{id}:
+  /tasks/{id}:
     parameters:
       - $ref: '#/components/parameters/TaskId'
     get:
