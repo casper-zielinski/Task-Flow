@@ -230,4 +230,17 @@ class UpdateTaskTest {
 
             verify(repository, never()).save(any(TaskEntity.class));
       }
+
+      @Test
+      void invalidInputAndUnknownId_throwsInvalidTaskWithoutLookup() {
+            // the body is validated first, so an invalid body is always 400, never 404
+            givenNoTask(repository);
+            TaskUpdate input = validUpdate();
+            input.setStatus(null);
+
+            assertThrows(InvalidTaskException.class, () -> service.updateTask(ID, input));
+
+            verify(repository, never()).findById(any());
+            verify(repository, never()).save(any(TaskEntity.class));
+      }
 }

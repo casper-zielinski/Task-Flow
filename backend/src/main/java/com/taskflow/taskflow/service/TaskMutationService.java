@@ -57,14 +57,10 @@ public class TaskMutationService {
     @Transactional
     public TaskResponse updateTask(int id, TaskUpdate taskUpdate) {
 
+        // Validate the whole body first, so an invalid body is always 400 (even for an unknown ID).
         if (taskUpdate == null) {
             throw new InvalidTaskException("Task update input must not be null");
         }
-
-        TaskEntity task = taskRepository.findById(id).orElseThrow(
-                () -> new TaskNotFoundException("Task with ID: " + id + " not found")
-        );
-
         if (taskUpdate.getTitle() == null || taskUpdate.getTitle().isBlank()) {
             throw new InvalidTaskException("Title must not be blank");
         }
@@ -75,6 +71,10 @@ public class TaskMutationService {
             throw new InvalidTaskException("Status must not be null");
         }
         LocalDate dueDate = parseDueDate(taskUpdate.getDueDate());
+
+        TaskEntity task = taskRepository.findById(id).orElseThrow(
+                () -> new TaskNotFoundException("Task with ID: " + id + " not found")
+        );
 
         task.setTitle(taskUpdate.getTitle());
         task.setDescription(taskUpdate.getDescription());
