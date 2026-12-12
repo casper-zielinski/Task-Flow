@@ -226,6 +226,27 @@ Der Health-Endpunkt des Backends muss den Status `UP` melden:
 curl http://localhost:8080/actuator/health
 ```
 
+### Statische Codeanalyse mit SonarQube
+
+SonarQube läuft als eigener Container und startet nur, wenn man es ausdrücklich verlangt. Ein normales `docker compose up` lässt ihn weg.
+
+Einmalig einrichten:
+
+1. Im Projekt-Root `docker compose up -d sonarqube` ausführen. Der erste Start dauert etwa eine Minute.
+2. http://localhost:9000 öffnen, mit `admin` / `admin` anmelden und ein neues Passwort setzen.
+3. Unter *My Account → Security* einen Token vom Typ *Global Analysis Token* erzeugen und kopieren.
+
+Analyse starten (die Datenbank muss laufen, weil `verify` alle Tests ausführt):
+
+```bash
+cd backend
+./mvnw verify sonar:sonar -Dsonar.token=<dein-token>
+```
+
+Das Ergebnis mit Bugs, Code Smells, Duplikaten und Testabdeckung steht danach unter http://localhost:9000 im Projekt *TaskFlow*. Die Testabdeckung misst JaCoCo, den Bericht gibt es auch lokal unter `backend/target/site/jacoco/index.html`.
+
+Login, Token und Ergebnisse liegen in einem Docker-Volume und bleiben nach einem Neustart erhalten. Stoppen mit `docker compose stop sonarqube`.
+
 ### Zugangsdaten der Entwicklungsdatenbank
 
 | Eigenschaft | Wert |
