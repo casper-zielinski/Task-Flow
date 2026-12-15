@@ -1,0 +1,12 @@
+/* Page layout: centered content column. */
+.app {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-3);
+}
+
+.card-list {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

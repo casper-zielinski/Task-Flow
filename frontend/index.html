@@ -5,9 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TaskFlow</title>
   <link rel="icon" type="image/svg+xml" href="task-svgrepo-com.svg">
+  <link rel="stylesheet" href="css/main.css">
   <script type="module" src="dist/main.js"></script>
 </head>
 <body>
-  <main id="app"></main>
+  <main id="app" class="app">
+    <h1>TaskFlow</h1>
+
+    <!-- Temporary sample cards to preview the CSS, replaced by the real list later -->
+    <section class="card-list">
+      <article class="card card--overdue">
+        <div class="card__header">
+          <h2 class="card__title">Write test cases</h2>
+          <span class="badge badge--high">HOCH</span>
+        </div>
+        <p class="card__description">Cover all six endpoints</p>
+        <div class="card__meta">
+          <span class="badge badge--status">OFFEN</span>
+          <span>Fällig: 10.12.2026 (überfällig)</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__header">
+          <h2 class="card__title">Build the frontend</h2>
+          <span class="badge badge--medium">MITTEL</span>
+        </div>
+        <p class="card__description">HTML, CSS and TypeScript</p>
+        <div class="card__meta">
+          <span class="badge badge--status">IN_BEARBEITUNG</span>
+          <span>Fällig: 20.12.2026</span>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__header">
+          <h2 class="card__title">Set up CI pipeline</h2>
+          <span class="badge badge--low">NIEDRIG</span>
+        </div>
+        <div class="card__meta">
+          <span class="badge badge--status">ABGESCHLOSSEN</span>
+        </div>
+      </article>
+    </section>
+  </main>
 </body>
 </html>
