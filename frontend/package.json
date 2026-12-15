@@ -1,0 +1,14 @@
+{
+  "name": "taskflow-frontend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "serve": "npx serve . -l 3000"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
