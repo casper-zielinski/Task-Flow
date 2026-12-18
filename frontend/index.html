@@ -10,9 +10,71 @@
 </head>
 <body>
   <main id="app" class="app">
-    <h1>TaskFlow</h1>
+    <header class="page-header">
+      <h1>TaskFlow</h1>
+      <button type="button" class="button button--primary">Neue Aufgabe</button>
+    </header>
 
-    <!-- Temporary sample cards to preview the CSS, replaced by the real list later -->
+    <!-- Temporary static content to preview the CSS, replaced by real data later -->
+    <section class="banner" aria-label="Benachrichtigungen">
+      <p class="banner__title">Achtung: Aufgaben brauchen Aufmerksamkeit</p>
+      <p>1 Aufgabe ist überfällig, 1 Aufgabe ist heute fällig.</p>
+    </section>
+
+    <section class="stats" aria-label="Statistik">
+      <div class="stat">
+        <p class="stat__value">5</p>
+        <p class="stat__label">Offen</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">2</p>
+        <p class="stat__label">In Bearbeitung</p>
+      </div>
+      <div class="stat">
+        <p class="stat__value">8</p>
+        <p class="stat__label">Abgeschlossen</p>
+      </div>
+      <div class="stat stat--danger">
+        <p class="stat__value">1</p>
+        <p class="stat__label">Überfällig</p>
+      </div>
+    </section>
+
+    <form class="toolbar" aria-label="Filter">
+      <div class="field toolbar__search">
+        <label class="field__label" for="filter-search">Suche</label>
+        <input id="filter-search" type="search" placeholder="Titel oder Beschreibung">
+      </div>
+      <div class="field">
+        <label class="field__label" for="filter-status">Status</label>
+        <select id="filter-status">
+          <option value="">Alle</option>
+          <option value="OFFEN">Offen</option>
+          <option value="IN_BEARBEITUNG">In Bearbeitung</option>
+          <option value="ABGESCHLOSSEN">Abgeschlossen</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="filter-priority">Priorität</label>
+        <select id="filter-priority">
+          <option value="">Alle</option>
+          <option value="HOCH">Hoch</option>
+          <option value="MITTEL">Mittel</option>
+          <option value="NIEDRIG">Niedrig</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="filter-due">Fälligkeit</label>
+        <select id="filter-due">
+          <option value="">Alle</option>
+          <option value="overdue">Überfällig</option>
+          <option value="today">Heute</option>
+          <option value="thisWeek">Diese Woche</option>
+        </select>
+      </div>
+      <button type="reset" class="button">Filter zurücksetzen</button>
+    </form>
+
     <section class="card-list">
       <article class="card card--overdue">
         <div class="card__header">
@@ -23,6 +85,10 @@
         <div class="card__meta">
           <span class="badge badge--status">OFFEN</span>
           <span>Fällig: 10.12.2026 (überfällig)</span>
+        </div>
+        <div class="card__actions">
+          <button type="button" class="button button--small">Bearbeiten</button>
+          <button type="button" class="button button--small button--danger">Löschen</button>
         </div>
       </article>
 
@@ -36,6 +102,10 @@
           <span class="badge badge--status">IN_BEARBEITUNG</span>
           <span>Fällig: 20.12.2026</span>
         </div>
+        <div class="card__actions">
+          <button type="button" class="button button--small">Bearbeiten</button>
+          <button type="button" class="button button--small button--danger">Löschen</button>
+        </div>
       </article>
 
       <article class="card">
@@ -45,6 +115,10 @@
         </div>
         <div class="card__meta">
           <span class="badge badge--status">ABGESCHLOSSEN</span>
+        </div>
+        <div class="card__actions">
+          <button type="button" class="button button--small">Bearbeiten</button>
+          <button type="button" class="button button--small button--danger">Löschen</button>
         </div>
       </article>
     </section>
