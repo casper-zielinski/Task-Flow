@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: TaskFlow API
   description: REST API of TaskFlow, a task management system for personal tasks.
-  version: 0.2.0
+  version: 0.3.0
 servers:
   - url: http://localhost:8080/api/v1
     description: Local development
@@ -16,7 +16,10 @@ paths:
       summary: Get all tasks
       description: >
         Returns the tasks, sorted by priority (HOCH first) and then by due date
-        (earliest first). All filters are optional and can be combined.
+        (earliest first, tasks without due date last). All filters are optional
+        and can be combined. The result is paginated: without page and size the
+        first 50 tasks are returned; the total number of matching tasks is in the
+        X-Total-Count header.
       operationId: getTasks
       parameters:
         - name: status
@@ -40,12 +43,33 @@ paths:
             enum: [overdue, today, thisWeek]
         - name: search
           in: query
-          description: Search term, matched against title and description
+          description: Search term, matched against title and description (case-insensitive)
           schema:
             type: string
+        - name: page
+          in: query
+          description: Page number, starting at 0
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Number of tasks per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 50
       responses:
         '200':
-          description: List of tasks
+          description: One page of tasks
+          headers:
+            X-Total-Count:
+              description: Total number of tasks matching the filters (over all pages)
+              schema:
+                type: integer
+              example: 137
           content:
             application/json:
               schema:
@@ -235,6 +259,7 @@ components:
       properties:
         title:
           type: string
+          maxLength: 100
         description:
           type: string
         priority:
@@ -262,6 +287,7 @@ components:
       properties:
         title:
           type: string
+          maxLength: 100
         description:
           type: string
         priority:

@@ -2,6 +2,7 @@ package com.taskflow.taskflow.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.never;
@@ -9,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -20,6 +22,9 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -59,24 +64,51 @@ class TaskQueryControllerTest {
 
     // ---------- GET /tasks ----------
 
+    private static Page<TaskResponse> page(int page, int size, long total) {
+        return new PageImpl<>(List.of(TASK), PageRequest.of(page, size), total);
+    }
+
     @Test
-    void getTasks_returns200WithList() throws Exception {
-        when(service.getTasks(null, null, null, null)).thenReturn(List.of(TASK));
+    void getTasks_withoutPaging_usesFirstPageOf50AndReturnsListWithTotalCount() throws Exception {
+        when(service.getTasks(null, null, null, null, 0, 50)).thenReturn(page(0, 50, 1));
 
         mockMvc.perform(get("/tasks"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "1"))
+                .andExpect(jsonPath("$").isArray())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].title").value("Write test cases"))
                 .andExpect(jsonPath("$[0].description").doesNotExist());
     }
 
     @Test
-    void getTasks_passesFiltersToService() throws Exception {
-        when(service.getTasks(Status.OFFEN, Priority.HOCH, "today", "test")).thenReturn(List.of(TASK));
+    void getTasks_passesFiltersAndPagingToService() throws Exception {
+        when(service.getTasks(Status.OFFEN, Priority.HOCH, "today", "test", 2, 10)).thenReturn(page(2, 10, 21));
 
-        mockMvc.perform(get("/tasks?status=OFFEN&priority=HOCH&due=today&search=test"))
+        mockMvc.perform(get("/tasks?status=OFFEN&priority=HOCH&due=today&search=test&page=2&size=10"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Total-Count", "21"))
                 .andExpect(jsonPath("$[0].id").value(1));
+    }
+
+    @Test
+    void getTasks_nonNumericSize_returns400() throws Exception {
+        ResultActions result = mockMvc.perform(get("/tasks?size=viele"));
+
+        expectErrorSchema(result, 400);
+        result.andExpect(jsonPath("$.message").value("Parameter 'size' must be an integer."));
+        verify(service, never()).getTasks(any(), any(), any(), any(), anyInt(), anyInt());
+    }
+
+    @Test
+    void getTasks_sizeRejectedByService_returns400() throws Exception {
+        when(service.getTasks(null, null, null, null, 0, 1000))
+                .thenThrow(new InvalidParameterException("Parameter 'size' must be between 1 and 500."));
+
+        ResultActions result = mockMvc.perform(get("/tasks?size=1000"));
+
+        expectErrorSchema(result, 400);
+        result.andExpect(jsonPath("$.message").value("Parameter 'size' must be between 1 and 500."));
     }
 
     @Test
@@ -86,7 +118,7 @@ class TaskQueryControllerTest {
         expectErrorSchema(result, 400);
         result.andExpect(jsonPath("$.message").value(
                 "Parameter 'status' must be one of: OFFEN, IN_BEARBEITUNG, ABGESCHLOSSEN."));
-        verify(service, never()).getTasks(any(), any(), any(), any());
+        verify(service, never()).getTasks(any(), any(), any(), any(), anyInt(), anyInt());
     }
 
     @Test
@@ -99,7 +131,7 @@ class TaskQueryControllerTest {
 
     @Test
     void getTasks_unknownDueFilter_returns400() throws Exception {
-        when(service.getTasks(isNull(), isNull(), eq("yesterday"), isNull()))
+        when(service.getTasks(isNull(), isNull(), eq("yesterday"), isNull(), eq(0), eq(50)))
                 .thenThrow(new InvalidParameterException("Invalid value 'yesterday' for parameter 'due'."));
 
         expectErrorSchema(mockMvc.perform(get("/tasks?due=yesterday")), 400);

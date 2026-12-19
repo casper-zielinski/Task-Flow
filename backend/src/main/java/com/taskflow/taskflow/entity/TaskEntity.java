@@ -22,12 +22,17 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "tasks")
+@Table(name = "tasks", indexes = {
+    @Index(name = "idx_tasks_status", columnList = "status"),
+    @Index(name = "idx_tasks_priority", columnList = "priority"),
+    @Index(name = "idx_tasks_due_date", columnList = "due_date")
+})
 @Getter
 @Setter
 @Builder

@@ -1,31 +1,33 @@
 package com.taskflow.taskflow.service;
 
-import com.taskflow.taskflow.dto.TaskDetailResponse;
-import com.taskflow.taskflow.dto.TaskResponse;
-import com.taskflow.taskflow.dto.TaskStatsResponse;
-import com.taskflow.taskflow.dto.Priority;
-import com.taskflow.taskflow.dto.Status;
-import com.taskflow.taskflow.entity.TaskEntity;
-import com.taskflow.taskflow.exception.InvalidParameterException;
-import com.taskflow.taskflow.exception.TaskNotFoundException;
-import com.taskflow.taskflow.repository.TaskRepository;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
+import com.taskflow.taskflow.dto.Priority;
+import com.taskflow.taskflow.dto.Status;
+import com.taskflow.taskflow.dto.TaskDetailResponse;
+import com.taskflow.taskflow.entity.TaskEntity;
+import com.taskflow.taskflow.exception.InvalidParameterException;
+import com.taskflow.taskflow.exception.TaskNotFoundException;
+import com.taskflow.taskflow.repository.TaskRepository;
 
 /**
- * Unit tests for {@link TaskQueryService}. The repository is mocked, so no database is needed.
+ * Parameter checks of TaskQueryService without a database. Filtering, sorting and paging
+ * against the database are covered by TaskQueryServiceDatabaseTest.
  */
 @ExtendWith(MockitoExtension.class)
 class TaskQueryServiceTest {
@@ -36,87 +38,52 @@ class TaskQueryServiceTest {
     @InjectMocks
     private TaskQueryService taskQueryService;
 
-    /**
-     * Without filters all tasks are returned.
-     */
     @Test
-    void getTasksReturnsAllTasks() {
-        when(taskRepository.findAll()).thenReturn(List.of(
-                createTask(1, "Write test cases"),
-                createTask(2, "Fix login bug")));
-
-        List<TaskResponse> result = taskQueryService.getTasks(null, null, null, null);
-
-        assertEquals(2, result.size());
-    }
-
-    /**
-     * An existing task is returned with its data.
-     */
-    @Test
-    void getTaskByIdReturnsTask() {
-        when(taskRepository.findById(1)).thenReturn(Optional.of(createTask(1, "Write test cases")));
+    void getTaskById_returnsTask() {
+        TaskEntity task = TaskEntity.builder().id(1).title("Write test cases").priority(Priority.MITTEL)
+                .status(Status.OFFEN).dueDate(LocalDate.now()).createdAt(Instant.now()).build();
+        when(taskRepository.findById(1)).thenReturn(Optional.of(task));
 
         TaskDetailResponse result = taskQueryService.getTaskById(1);
 
-        assertEquals(1, result.id());
-        assertEquals("Write test cases", result.title());
+        assertThat(result.id()).isEqualTo(1);
+        assertThat(result.title()).isEqualTo("Write test cases");
+        assertThat(result.statusHistory()).isEmpty();
     }
 
-    /**
-     * Requesting a task that does not exist throws an exception (results in status 404).
-     */
     @Test
-    void getTaskByIdThrowsWhenTaskDoesNotExist() {
+    void getTaskById_unknownId_throwsNotFound() {
         when(taskRepository.findById(999)).thenReturn(Optional.empty());
 
         assertThrows(TaskNotFoundException.class, () -> taskQueryService.getTaskById(999));
     }
 
     @Test
-    void getTasksThrowsForUnknownDueFilter() {
-        when(taskRepository.findAll()).thenReturn(List.of(createTask(1, "Write test cases")));
-
+    void getTasks_unknownDueFilter_throwsBeforeQueryingTheDatabase() {
         InvalidParameterException e = assertThrows(InvalidParameterException.class,
-                () -> taskQueryService.getTasks(null, null, "yesterday", null));
+                () -> taskQueryService.getTasks(null, null, "yesterday", null, 0, 50));
 
-        assertTrue(e.getMessage().contains("overdue, today, thisWeek"));
+        assertThat(e.getMessage()).contains("'due'", "overdue, today, thisWeek");
+        verifyNoInteractions(taskRepository);
     }
 
-    /**
-     * The statistics contain the number of tasks per status and the number of overdue tasks.
-     */
-    @Test
-    void getTaskStatsReturnsCounts() {
-        TaskEntity open = createTask(1, "Write test cases");
-        TaskEntity overdue = createTask(2, "Fix login bug");
-        overdue.setDueDate(LocalDate.now().minusDays(1));
-        TaskEntity done = createTask(3, "Old finished task");
-        done.setStatus(Status.ABGESCHLOSSEN);
-        when(taskRepository.findAll()).thenReturn(List.of(open, overdue, done));
+    @ParameterizedTest
+    @ValueSource(ints = { -1, -100 })
+    void getTasks_negativePage_throwsWithHint(int page) {
+        InvalidParameterException e = assertThrows(InvalidParameterException.class,
+                () -> taskQueryService.getTasks(null, null, null, null, page, 50));
 
-        TaskStatsResponse result = taskQueryService.getTaskStats();
-
-        assertEquals(2L, result.byStatus().get(Status.OFFEN));
-        assertEquals(0L, result.byStatus().get(Status.IN_BEARBEITUNG));
-        assertEquals(1L, result.byStatus().get(Status.ABGESCHLOSSEN));
-        assertEquals(1L, result.overdue());
+        assertThat(e.getMessage()).contains("'page'", "0 or greater");
+        verifyNoInteractions(taskRepository);
     }
 
-    /**
-     * Creates a simple task for a test.
-     *
-     * @param id    ID of the task
-     * @param title title of the task
-     * @return the task
-     */
-    private static TaskEntity createTask(Integer id, String title) {
-        TaskEntity task = new TaskEntity();
-        task.setId(id);
-        task.setTitle(title);
-        task.setPriority(Priority.MITTEL);
-        task.setStatus(Status.OFFEN);
-        task.setDueDate(LocalDate.now());
-        return task;
+    @ParameterizedTest
+    @ValueSource(ints = { 0, -5, 501, 10_000 })
+    void getTasks_sizeOutOfRange_throwsWithHint(int size) {
+        InvalidParameterException e = assertThrows(InvalidParameterException.class,
+                () -> taskQueryService.getTasks(null, null, null, null, 0, size));
+
+        assertThat(e.getMessage()).contains("'size'", "between 1 and 500");
+        verifyNoInteractions(taskRepository);
     }
 }
