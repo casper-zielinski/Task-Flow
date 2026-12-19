@@ -9,6 +9,19 @@
   color: var(--color-text-muted);
 }
 
+.field__error {
+  font-size: var(--font-size-small);
+  color: var(--color-danger);
+}
+
+.field__error:empty {
+  display: none;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
 .field input,
 .field select,
 .field textarea {

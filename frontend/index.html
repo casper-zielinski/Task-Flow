@@ -123,5 +123,101 @@
       </article>
     </section>
   </main>
+
+  <!-- Temporary static dialogs to preview the CSS, filled and opened by TypeScript later -->
+  <dialog id="task-form-dialog" class="dialog" aria-labelledby="task-form-title">
+    <form class="dialog__form" method="dialog" novalidate>
+      <h2 class="dialog__title" id="task-form-title">Neue Aufgabe</h2>
+
+      <div class="field">
+        <label class="field__label" for="task-title">Titel *</label>
+        <input id="task-title" name="title" type="text" required>
+        <p class="field__error">Titel darf nicht leer sein.</p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="task-description">Beschreibung</label>
+        <textarea id="task-description" name="description" rows="3"></textarea>
+        <p class="field__error"></p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="task-priority">Priorität *</label>
+        <select id="task-priority" name="priority" required>
+          <option value="HOCH">Hoch</option>
+          <option value="MITTEL" selected>Mittel</option>
+          <option value="NIEDRIG">Niedrig</option>
+        </select>
+        <p class="field__error"></p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="task-status">Status *</label>
+        <select id="task-status" name="status" required>
+          <option value="OFFEN" selected>Offen</option>
+          <option value="IN_BEARBEITUNG">In Bearbeitung</option>
+          <option value="ABGESCHLOSSEN">Abgeschlossen</option>
+        </select>
+        <p class="field__error"></p>
+      </div>
+      <div class="field">
+        <label class="field__label" for="task-due-date">Fälligkeitsdatum</label>
+        <input id="task-due-date" name="dueDate" type="date">
+        <p class="field__error"></p>
+      </div>
+
+      <div class="dialog__footer">
+        <button type="submit" class="button" formnovalidate value="cancel">Abbrechen</button>
+        <button type="submit" class="button button--primary" value="save">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="task-detail-dialog" class="dialog" aria-labelledby="task-detail-title">
+    <div class="dialog__form">
+      <h2 class="dialog__title" id="task-detail-title">Write test cases</h2>
+
+      <dl class="dialog__details">
+        <dt>Beschreibung</dt>
+        <dd>Cover all six endpoints</dd>
+        <dt>Priorität</dt>
+        <dd><span class="badge badge--high">HOCH</span></dd>
+        <dt>Status</dt>
+        <dd><span class="badge badge--status">IN_BEARBEITUNG</span></dd>
+        <dt>Fällig am</dt>
+        <dd>15.11.2026</dd>
+        <dt>Erstellt am</dt>
+        <dd>28.10.2026, 09:30</dd>
+        <dt>Letzte Statusänderung</dt>
+        <dd>29.10.2026, 14:00</dd>
+      </dl>
+
+      <section aria-labelledby="task-history-title">
+        <h3 id="task-history-title">Statushistorie</h3>
+        <ol class="history">
+          <li class="history__item">
+            <span class="badge badge--status">OFFEN</span>
+            <span>28.10.2026, 09:30</span>
+          </li>
+          <li class="history__item">
+            <span class="badge badge--status">IN_BEARBEITUNG</span>
+            <span>29.10.2026, 14:00</span>
+          </li>
+        </ol>
+      </section>
+
+      <form class="dialog__footer" method="dialog">
+        <button type="submit" class="button">Schließen</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-delete-dialog" class="dialog" aria-labelledby="confirm-delete-title">
+    <form class="dialog__form" method="dialog">
+      <h2 class="dialog__title" id="confirm-delete-title">Aufgabe löschen?</h2>
+      <p>Die Aufgabe „Write test cases“ wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+      <div class="dialog__footer">
+        <button type="submit" class="button" value="cancel">Abbrechen</button>
+        <button type="submit" class="button button--danger" value="delete">Löschen</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

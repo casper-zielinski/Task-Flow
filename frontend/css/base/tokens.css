@@ -13,6 +13,7 @@
   --color-primary: #2563eb;
   --color-primary-text: #ffffff;
   --color-danger: #dc2626;
+  --color-backdrop: rgb(0 0 0 / 0.5);
   --color-priority-high: #dc2626;
   --color-priority-medium: #d97706;
   --color-priority-low: #16a34a;

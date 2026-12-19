@@ -1,0 +1,57 @@
+/* Dialog: native <dialog> with header, body and footer. */
+.dialog {
+  width: min(32rem, calc(100% - 2 * var(--space-3)));
+  max-height: calc(100% - 2 * var(--space-3));
+  margin: auto;
+  padding: var(--space-4);
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+.dialog__form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dialog__title {
+  font-size: var(--font-size-h2);
+}
+
+.dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* Detail view: label and value pairs */
+.dialog__details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-3);
+}
+
+.dialog__details dt {
+  color: var(--color-text-muted);
+}
+
+/* Status history list */
+.history {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.history__item {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-size: var(--font-size-small);
+}
