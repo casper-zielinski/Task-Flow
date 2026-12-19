@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### SonarQube (temporary analysis files) ###
+.sonar/
+
+### JVM crash logs ###
+hs_err_pid*.log
+replay_pid*.log

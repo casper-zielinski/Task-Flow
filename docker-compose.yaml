@@ -10,3 +10,18 @@ services:
       SWAGGER_JSON: /spec/openapi.yaml
     volumes:
       - ./openapi.yaml:/spec/openapi.yaml:ro
+
+  # static code analysis, only started on request: docker compose up -d sonarqube
+  sonarqube:
+    image: sonarqube:community
+    profiles: [sonar]
+    ports:
+      - "9000:9000"
+    volumes:
+      # keeps login, token and analysis results across restarts
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+
+volumes:
+  sonarqube_data:
+  sonarqube_extensions:
