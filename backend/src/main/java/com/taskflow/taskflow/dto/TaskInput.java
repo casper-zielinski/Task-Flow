@@ -10,9 +10,9 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TaskInput {
-      private String title;
-      private String description;
-      private Priority priority;
-      private Status status;
-      private String dueDate;
+    private String title;
+    private String description;
+    private Priority priority;
+    private Status status;
+    private String dueDate;
 }

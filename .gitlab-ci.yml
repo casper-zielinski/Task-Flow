@@ -38,6 +38,10 @@ backend-test:
   script:
     - cd backend
     - ./mvnw -B verify
+    # print the total line coverage, GitLab reads it with the "coverage" regex below
+    - awk -F, 'NR>1 {missed+=$8; covered+=$9} END {if (missed+covered>0) printf "Line coverage %.1f%%\n", 100*covered/(missed+covered)}' target/site/jacoco/jacoco.csv
+
+  coverage: '/Line coverage (\d+\.\d+)%/'
 
   artifacts:
     name: taskflow-backend-$CI_PIPELINE_IID
@@ -45,6 +49,11 @@ backend-test:
     expire_in: 30 days
     paths:
       - backend/target/surefire-reports/
+      - backend/target/site/jacoco/
+      - backend/target/checkstyle-result.xml
       - backend/target/*.jar
     reports:
       junit: backend/target/surefire-reports/TEST-*.xml   # shows results in the "Tests" tab
+      coverage_report:                                    # shows covered lines in merge request diffs
+        coverage_format: jacoco
+        path: backend/target/site/jacoco/jacoco.xml

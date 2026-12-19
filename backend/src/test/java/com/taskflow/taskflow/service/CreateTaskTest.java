@@ -45,147 +45,147 @@ import com.taskflow.taskflow.repository.TaskRepository;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class CreateTaskTest {
 
-      @Mock
-      private TaskRepository repository;
+    @Mock
+    private TaskRepository repository;
 
-      @InjectMocks
-      private TaskMutationService service;
+    @InjectMocks
+    private TaskMutationService service;
 
-      @BeforeEach
-      void setUp() {
-            givenSaveReturnsArgument(repository);
-      }
+    @BeforeEach
+    void setUp() {
+        givenSaveReturnsArgument(repository);
+    }
 
-      static String[] invalidDueDates() {
-            return INVALID_DUE_DATES;
-      }
+    static String[] invalidDueDates() {
+        return INVALID_DUE_DATES;
+    }
 
-      @Test
-      void validInput_savesTaskWithGivenValues() throws Exception {
-            service.createTask(validInput());
+    @Test
+    void validInput_savesTaskWithGivenValues() throws Exception {
+        service.createTask(validInput());
 
-            TaskEntity saved = savedEntity(repository);
-            assertThat(saved.getTitle()).isEqualTo("Write test cases");
-            assertThat(saved.getDescription()).isEqualTo("Cover all six endpoints");
-            assertThat(saved.getPriority()).isEqualTo(Priority.HOCH);
-            assertThat(saved.getStatus()).isEqualTo(Status.OFFEN);
-            assertThat(saved.getDueDate()).isEqualTo(LocalDate.of(2026, 11, 15));
-      }
+        TaskEntity saved = savedEntity(repository);
+        assertThat(saved.getTitle()).isEqualTo("Write test cases");
+        assertThat(saved.getDescription()).isEqualTo("Cover all six endpoints");
+        assertThat(saved.getPriority()).isEqualTo(Priority.HOCH);
+        assertThat(saved.getStatus()).isEqualTo(Status.OFFEN);
+        assertThat(saved.getDueDate()).isEqualTo(LocalDate.of(2026, 11, 15));
+    }
 
-      @Test
-      void returnsTheSavedTask() throws Exception {
-            TaskEntity fromDatabase = existingTask(Status.OFFEN);
-            when(repository.save(any(TaskEntity.class))).thenReturn(fromDatabase);
+    @Test
+    void returnsTheSavedTask() throws Exception {
+        TaskEntity fromDatabase = existingTask(Status.OFFEN);
+        when(repository.save(any(TaskEntity.class))).thenReturn(fromDatabase);
 
-            TaskResponse result = service.createTask(validInput());
+        TaskResponse result = service.createTask(validInput());
 
-            assertThat(result).isEqualTo(TaskResponse.from(fromDatabase));
-      }
+        assertThat(result).isEqualTo(TaskResponse.from(fromDatabase));
+    }
 
-      @Test
-      void createsInitialHistoryEntryWithStartStatus() throws Exception {
-            TaskInput input = validInput();
-            input.setStatus(Status.IN_BEARBEITUNG);
+    @Test
+    void createsInitialHistoryEntryWithStartStatus() throws Exception {
+        TaskInput input = validInput();
+        input.setStatus(Status.IN_BEARBEITUNG);
 
-            service.createTask(input);
+        service.createTask(input);
 
-            TaskEntity saved = savedEntity(repository);
-            assertThat(saved.getStatusHistory()).hasSize(1);
-            StatusChangeEntity initial = saved.getStatusHistory().get(0);
-            assertThat(initial.getStatus()).isEqualTo(Status.IN_BEARBEITUNG);
-            assertThat(initial.getTask()).isSameAs(saved);
-      }
+        TaskEntity saved = savedEntity(repository);
+        assertThat(saved.getStatusHistory()).hasSize(1);
+        StatusChangeEntity initial = saved.getStatusHistory().get(0);
+        assertThat(initial.getStatus()).isEqualTo(Status.IN_BEARBEITUNG);
+        assertThat(initial.getTask()).isSameAs(saved);
+    }
 
-      @Test
-      void setsChangedAtToTheInitialHistoryEntry() throws Exception {
-            Instant before = Instant.now();
-            service.createTask(validInput());
-            Instant after = Instant.now();
+    @Test
+    void setsChangedAtToTheInitialHistoryEntry() throws Exception {
+        Instant before = Instant.now();
+        service.createTask(validInput());
+        Instant after = Instant.now();
 
-            TaskEntity saved = savedEntity(repository);
-            assertThat(saved.getChangedAt()).isBetween(before, after);
-            assertThat(saved.getStatusHistory().get(0).getChangedAt()).isEqualTo(saved.getChangedAt());
-      }
+        TaskEntity saved = savedEntity(repository);
+        assertThat(saved.getChangedAt()).isBetween(before, after);
+        assertThat(saved.getStatusHistory().get(0).getChangedAt()).isEqualTo(saved.getChangedAt());
+    }
 
-      @Test
-      void statusMissing_defaultsToOffen() throws Exception {
-            TaskInput input = validInput();
-            input.setStatus(null);
+    @Test
+    void statusMissing_defaultsToOffen() throws Exception {
+        TaskInput input = validInput();
+        input.setStatus(null);
 
-            service.createTask(input);
+        service.createTask(input);
 
-            assertThat(savedEntity(repository).getStatus()).isEqualTo(Status.OFFEN);
-      }
+        assertThat(savedEntity(repository).getStatus()).isEqualTo(Status.OFFEN);
+    }
 
-      @Test
-      void statusGiven_isKept() throws Exception {
-            TaskInput input = validInput();
-            input.setStatus(Status.IN_BEARBEITUNG);
+    @Test
+    void statusGiven_isKept() throws Exception {
+        TaskInput input = validInput();
+        input.setStatus(Status.IN_BEARBEITUNG);
 
-            service.createTask(input);
+        service.createTask(input);
 
-            assertThat(savedEntity(repository).getStatus()).isEqualTo(Status.IN_BEARBEITUNG);
-      }
+        assertThat(savedEntity(repository).getStatus()).isEqualTo(Status.IN_BEARBEITUNG);
+    }
 
-      @Test
-      void optionalFieldsMissing_areNull() throws Exception {
-            TaskInput input = validInput();
-            input.setDescription(null);
-            input.setDueDate(null);
+    @Test
+    void optionalFieldsMissing_areNull() throws Exception {
+        TaskInput input = validInput();
+        input.setDescription(null);
+        input.setDueDate(null);
 
-            service.createTask(input);
+        service.createTask(input);
 
-            TaskEntity saved = savedEntity(repository);
-            assertThat(saved.getDescription()).isNull();
-            assertThat(saved.getDueDate()).isNull();
-      }
+        TaskEntity saved = savedEntity(repository);
+        assertThat(saved.getDescription()).isNull();
+        assertThat(saved.getDueDate()).isNull();
+    }
 
-      @Test
-      void doesNotSetIdOrCreatedAt() throws Exception {
-            service.createTask(validInput());
+    @Test
+    void doesNotSetIdOrCreatedAt() throws Exception {
+        service.createTask(validInput());
 
-            TaskEntity saved = savedEntity(repository);
-            assertThat(saved.getId()).isNull();
-            assertThat(saved.getCreatedAt()).isNull();
-      }
+        TaskEntity saved = savedEntity(repository);
+        assertThat(saved.getId()).isNull();
+        assertThat(saved.getCreatedAt()).isNull();
+    }
 
-      @Test
-      void nullInput_throwsAndDoesNotSave() {
-            assertThrows(Exception.class, () -> service.createTask(null));
+    @Test
+    void nullInput_throwsAndDoesNotSave() {
+        assertThrows(Exception.class, () -> service.createTask(null));
 
-            verify(repository, never()).save(any(TaskEntity.class));
-      }
+        verify(repository, never()).save(any(TaskEntity.class));
+    }
 
-      @ParameterizedTest
-      @NullAndEmptySource
-      @ValueSource(strings = { " ", "   " })
-      void titleBlank_throwsInvalidTask(String title) {
-            TaskInput input = validInput();
-            input.setTitle(title);
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = { " ", "   " })
+    void titleBlank_throwsInvalidTask(String title) {
+        TaskInput input = validInput();
+        input.setTitle(title);
 
-            assertThrows(InvalidTaskException.class, () -> service.createTask(input));
+        assertThrows(InvalidTaskException.class, () -> service.createTask(input));
 
-            verify(repository, never()).save(any(TaskEntity.class));
-      }
+        verify(repository, never()).save(any(TaskEntity.class));
+    }
 
-      @Test
-      void priorityMissing_throwsInvalidTask() {
-            TaskInput input = validInput();
-            input.setPriority(null);
+    @Test
+    void priorityMissing_throwsInvalidTask() {
+        TaskInput input = validInput();
+        input.setPriority(null);
 
-            assertThrows(InvalidTaskException.class, () -> service.createTask(input));
+        assertThrows(InvalidTaskException.class, () -> service.createTask(input));
 
-            verify(repository, never()).save(any(TaskEntity.class));
-      }
+        verify(repository, never()).save(any(TaskEntity.class));
+    }
 
-      @ParameterizedTest
-      @MethodSource("invalidDueDates")
-      void dueDateNotIsoDate_throwsInvalidTask(String dueDate) {
-            TaskInput input = validInput();
-            input.setDueDate(dueDate);
+    @ParameterizedTest
+    @MethodSource("invalidDueDates")
+    void dueDateNotIsoDate_throwsInvalidTask(String dueDate) {
+        TaskInput input = validInput();
+        input.setDueDate(dueDate);
 
-            assertThrows(InvalidTaskException.class, () -> service.createTask(input));
+        assertThrows(InvalidTaskException.class, () -> service.createTask(input));
 
-            verify(repository, never()).save(any(TaskEntity.class));
-      }
+        verify(repository, never()).save(any(TaskEntity.class));
+    }
 }

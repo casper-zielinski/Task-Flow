@@ -42,7 +42,7 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Run tests and build JAR
+      - name: Run Checkstyle, tests and build JAR
         run: ./mvnw -B verify
 
       # artifact paths are relative to the repository root, not to working-directory
@@ -52,6 +52,16 @@ jobs:
         with:
           name: test-reports-${{ github.run_number }}
           path: backend/target/surefire-reports/
+          retention-days: 30
+
+      - name: Upload coverage and Checkstyle reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: quality-reports-${{ github.run_number }}
+          path: |
+            backend/target/site/jacoco/
+            backend/target/checkstyle-result.xml
           retention-days: 30
 
       - name: Upload JAR

@@ -26,29 +26,29 @@ import com.taskflow.taskflow.service.TaskQueryService;
 @TestPropertySource(properties = "taskflow.cors.allowed-origins=http://localhost:3000")
 class CorsConfigTest {
 
-      private static final String FRONTEND_ORIGIN = "http://localhost:3000";
+    private static final String FRONTEND_ORIGIN = "http://localhost:3000";
 
-      @Autowired
-      private MockMvc mockMvc;
+    @Autowired
+    private MockMvc mockMvc;
 
-      @MockitoBean
-      private TaskQueryService service;
+    @MockitoBean
+    private TaskQueryService service;
 
-      @ParameterizedTest
-      @ValueSource(strings = {"GET", "POST", "PUT", "DELETE"})
-      void preflightFromFrontendOriginIsAllowed(String method) throws Exception {
-            mockMvc.perform(options("/tasks")
-                        .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN)
-                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, method))
-                        .andExpect(status().isOk())
-                        .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, FRONTEND_ORIGIN));
-      }
+    @ParameterizedTest
+    @ValueSource(strings = {"GET", "POST", "PUT", "DELETE"})
+    void preflightFromFrontendOriginIsAllowed(String method) throws Exception {
+        mockMvc.perform(options("/tasks")
+                .header(HttpHeaders.ORIGIN, FRONTEND_ORIGIN)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, method))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, FRONTEND_ORIGIN));
+    }
 
-      @Test
-      void preflightFromOtherOriginIsRejected() throws Exception {
-            mockMvc.perform(options("/tasks")
-                        .header(HttpHeaders.ORIGIN, "http://evil.example")
-                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
-                        .andExpect(status().isForbidden());
-      }
+    @Test
+    void preflightFromOtherOriginIsRejected() throws Exception {
+        mockMvc.perform(options("/tasks")
+                .header(HttpHeaders.ORIGIN, "http://evil.example")
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isForbidden());
+    }
 }

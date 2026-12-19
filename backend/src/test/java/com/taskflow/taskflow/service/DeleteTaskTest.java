@@ -31,28 +31,28 @@ import com.taskflow.taskflow.repository.TaskRepository;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class DeleteTaskTest {
 
-      @Mock
-      private TaskRepository repository;
+    @Mock
+    private TaskRepository repository;
 
-      @InjectMocks
-      private TaskMutationService service;
+    @InjectMocks
+    private TaskMutationService service;
 
-      @Test
-      void existingId_deletesTaskOnce() {
-            givenExistingTask(repository, existingTask(Status.OFFEN));
+    @Test
+    void existingId_deletesTaskOnce() {
+        givenExistingTask(repository, existingTask(Status.OFFEN));
 
-            service.deleteTask(ID);
+        service.deleteTask(ID);
 
-            verify(repository, times(1)).deleteById(ID);
-      }
+        verify(repository, times(1)).deleteById(ID);
+    }
 
-      @Test
-      void unknownId_throwsNotFoundAndDeletesNothing() {
-            givenNoTask(repository);
+    @Test
+    void unknownId_throwsNotFoundAndDeletesNothing() {
+        givenNoTask(repository);
 
-            assertThrows(TaskNotFoundException.class, () -> service.deleteTask(ID));
+        assertThrows(TaskNotFoundException.class, () -> service.deleteTask(ID));
 
-            verify(repository, never()).deleteById(any());
-            verify(repository, never()).delete(any(TaskEntity.class));
-      }
+        verify(repository, never()).deleteById(any());
+        verify(repository, never()).delete(any(TaskEntity.class));
+    }
 }

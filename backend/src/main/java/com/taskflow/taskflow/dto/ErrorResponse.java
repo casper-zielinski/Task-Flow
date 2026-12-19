@@ -13,6 +13,6 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ErrorResponse {
-      private int status;
-      private String message;
+    private int status;
+    private String message;
 }
