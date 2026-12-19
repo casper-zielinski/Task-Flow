@@ -89,6 +89,7 @@ Die API verwendet JSON und liefert die passenden HTTP-Statuscodes. Die vollstän
 | POST | `/api/tasks` | Neue Aufgabe erstellen | 201 | 400 | Casper |
 | PUT | `/api/tasks/{id}` | Aufgabe aktualisieren | 200 | 400, 404 | Casper |
 | DELETE | `/api/tasks/{id}` | Aufgabe löschen | 204 | 404 | Casper |
+| GET | `/api/backup` | Backup aller Aufgaben inklusive Historie als JSON-Datei herunterladen | 200 | | Casper |
 
 ### Filter und Sortierung (`GET /api/tasks`)
 
@@ -101,6 +102,18 @@ Alle Parameter sind optional und kombinierbar. Standardmäßig wird nach Priorit
 | `due` | `overdue`, `today`, `thisWeek` | Überfällig (Fälligkeit vor heute), heute fällig, diese Woche fällig (Montag bis Sonntag). Abgeschlossene Aufgaben sind nie überfällig. |
 | `search` | Text | Suchbegriff in Titel oder Beschreibung |
 | `page`, `size` | Zahlen | Paginierung (Standard: Seite 0, 50 pro Seite, maximal 500). Die Gesamtzahl steht im Header `X-Total-Count`. |
+
+### Backup
+
+Das Backend sichert jeden Tag um 03:00 Uhr alle Aufgaben inklusive Statushistorie als JSON-Datei mit Zeitstempel, zum Beispiel `taskflow-backup-2026-12-19T03-00-00Z.json` (Zeit in UTC). Die Dateien landen im Ordner `backend/backups` (im Container `/app/backups`, per Volume eingebunden). Die neuesten 7 Dateien bleiben erhalten, ältere werden gelöscht. Die Datei wird erst vollständig geschrieben und dann umbenannt, ein Absturz hinterlässt also kein halbes Backup.
+
+Ein Backup lässt sich auch jederzeit herunterladen:
+
+```bash
+curl -OJ http://localhost:8080/api/v1/backup
+```
+
+Ordner, Anzahl und Zeitpunkt sind in `application.properties` einstellbar (`taskflow.backup.directory`, `taskflow.backup.keep`, `taskflow.backup.cron`).
 
 ### Fehlerformat
 
@@ -189,7 +202,9 @@ Beenden:
 docker compose down
 ```
 
-Das Compose-Setup verwendet kein Volume. Beim Beenden gehen die Daten in der Datenbank verloren.
+Die Daten liegen im Docker-Volume `db_data` und bleiben bei `docker compose down` und bei Neustarts erhalten. Erst `docker compose down -v` löscht das Volume und damit alle Aufgaben.
+
+Stürzen Backend oder Datenbank ab, startet Docker sie automatisch neu (`restart: unless-stopped`). Das Backend hat zusätzlich einen Healthcheck auf `/api/v1/actuator/health`, der auch die Datenbankverbindung prüft; `docker ps` zeigt das Ergebnis als `(healthy)` oder `(unhealthy)`.
 
 ### Variante 2: Backend-Ordner
 
@@ -223,7 +238,7 @@ Mit `docker compose up` im Projekt-Root startet auch Swagger UI. Sie zeigt `open
 Der Health-Endpunkt des Backends muss den Status `UP` melden:
 
 ```bash
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/api/v1/actuator/health
 ```
 
 ### Statische Codeanalyse mit SonarQube

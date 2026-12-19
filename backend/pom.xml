@@ -33,6 +33,12 @@
 		<sonar.projectName>TaskFlow</sonar.projectName>
 		<sonar.host.url>http://localhost:9000</sonar.host.url>
 		<sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+		<checkstyle.version>14.5.0</checkstyle.version>
+		<maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+		<jacoco.version>0.8.16</jacoco.version>
+		<coverage.minimum>0.80</coverage.minimum>
+		<!-- TODO step 5: set to true once the query and backup tests exist -->
+		<coverage.haltOnFailure>false</coverage.haltOnFailure>
 	</properties>
 	<dependencies>
 
@@ -74,38 +80,7 @@
 	</dependencies>
 
 	<build>
-		<pluginManagement>
-			<plugins>
-				<!-- pins the version used by ./mvnw sonar:sonar -->
-				<plugin>
-					<groupId>org.sonarsource.scanner.maven</groupId>
-					<artifactId>sonar-maven-plugin</artifactId>
-					<version>5.9.0.7382</version>
-				</plugin>
-			</plugins>
-		</pluginManagement>
 		<plugins>
-			<!-- test coverage: writes target/site/jacoco/jacoco.xml during verify, SonarQube reads it -->
-			<plugin>
-				<groupId>org.jacoco</groupId>
-				<artifactId>jacoco-maven-plugin</artifactId>
-				<version>0.8.16</version>
-				<executions>
-					<execution>
-						<id>prepare-agent</id>
-						<goals>
-							<goal>prepare-agent</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>report</id>
-						<phase>verify</phase>
-						<goals>
-							<goal>report</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
