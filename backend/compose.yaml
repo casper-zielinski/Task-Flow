@@ -8,11 +8,14 @@ services:
       POSTGRES_DB: taskflow_db
     ports:
       - "5432:5432"
+    restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d taskflow_db"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d taskflow_db" ]
       interval: 5s
       timeout: 3s
       retries: 10
+    volumes:
+      - db_data:/var/lib/postgresql/data
 
   backend:
     build: .
@@ -25,3 +28,13 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8080/api/v1/actuator/health" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  db_data:

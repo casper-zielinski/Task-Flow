@@ -189,7 +189,9 @@ Beenden:
 docker compose down
 ```
 
-Das Compose-Setup verwendet kein Volume. Beim Beenden gehen die Daten in der Datenbank verloren.
+Die Daten liegen im Docker-Volume `db_data` und bleiben bei `docker compose down` und bei Neustarts erhalten. Erst `docker compose down -v` löscht das Volume und damit alle Aufgaben.
+
+Stürzen Backend oder Datenbank ab, startet Docker sie automatisch neu (`restart: unless-stopped`). Das Backend hat zusätzlich einen Healthcheck auf `/api/v1/actuator/health`, der auch die Datenbankverbindung prüft; `docker ps` zeigt das Ergebnis als `(healthy)` oder `(unhealthy)`.
 
 ### Variante 2: Backend-Ordner
 
@@ -223,7 +225,7 @@ Mit `docker compose up` im Projekt-Root startet auch Swagger UI. Sie zeigt `open
 Der Health-Endpunkt des Backends muss den Status `UP` melden:
 
 ```bash
-curl http://localhost:8080/actuator/health
+curl http://localhost:8080/api/v1/actuator/health
 ```
 
 ### Zugangsdaten der Entwicklungsdatenbank
