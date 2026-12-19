@@ -28,6 +28,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import com.taskflow.taskflow.dto.FieldErrorResponse;
 import com.taskflow.taskflow.dto.Priority;
 import com.taskflow.taskflow.dto.Status;
 import com.taskflow.taskflow.dto.TaskInput;
@@ -141,12 +142,59 @@ class CreateTaskTest {
     }
 
     @Test
-    void doesNotSetIdOrCreatedAt() throws Exception {
+    void doesNotSetId() throws Exception {
+        service.createTask(validInput());
+
+        assertThat(savedEntity(repository).getId()).isNull();
+    }
+
+    @Test
+    void createdAtEqualsFirstChangedAt() throws Exception {
+        Instant before = Instant.now();
+
         service.createTask(validInput());
 
         TaskEntity saved = savedEntity(repository);
-        assertThat(saved.getId()).isNull();
-        assertThat(saved.getCreatedAt()).isNull();
+        assertThat(saved.getCreatedAt()).isBetween(before, Instant.now());
+        assertThat(saved.getChangedAt()).isEqualTo(saved.getCreatedAt());
+    }
+
+    @Test
+    void titleWithMaxLength_isAccepted() {
+        TaskInput input = validInput();
+        input.setTitle("x".repeat(100));
+
+        service.createTask(input);
+
+        assertThat(savedEntity(repository).getTitle()).hasSize(100);
+    }
+
+    @Test
+    void titleTooLong_throwsInvalidTaskWithHint() {
+        TaskInput input = validInput();
+        input.setTitle("x".repeat(101));
+
+        InvalidTaskException e = assertThrows(InvalidTaskException.class, () -> service.createTask(input));
+
+        assertThat(e.getErrors()).singleElement().satisfies(error -> {
+            assertThat(error.field()).isEqualTo("title");
+            assertThat(error.message()).contains("at most 100", "currently 101");
+        });
+        verify(repository, never()).save(any(TaskEntity.class));
+    }
+
+    @Test
+    void severalInvalidFields_reportsAllOfThem() {
+        TaskInput input = new TaskInput(" ", null, null, null, "15.11.2026");
+
+        InvalidTaskException e = assertThrows(InvalidTaskException.class, () -> service.createTask(input));
+
+        assertThat(e.getMessage()).isEqualTo(InvalidTaskException.FIELDS_INVALID_MESSAGE);
+        assertThat(e.getErrors()).extracting(FieldErrorResponse::field)
+                .containsExactly("title", "priority", "dueDate");
+        assertThat(e.getErrors()).filteredOn(error -> error.field().equals("priority"))
+                .singleElement().extracting(FieldErrorResponse::message).asString()
+                .contains("NIEDRIG, MITTEL, HOCH");
     }
 
     @Test

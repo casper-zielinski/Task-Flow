@@ -6,13 +6,14 @@ import com.taskflow.taskflow.dto.TaskStatsResponse;
 import com.taskflow.taskflow.dto.Priority;
 import com.taskflow.taskflow.dto.Status;
 import com.taskflow.taskflow.entity.TaskEntity;
+import com.taskflow.taskflow.exception.InvalidParameterException;
+import com.taskflow.taskflow.exception.TaskNotFoundException;
 import com.taskflow.taskflow.repository.TaskRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,6 +21,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
 /**
@@ -68,7 +70,17 @@ class TaskQueryServiceTest {
     void getTaskByIdThrowsWhenTaskDoesNotExist() {
         when(taskRepository.findById(999)).thenReturn(Optional.empty());
 
-        assertThrows(ResponseStatusException.class, () -> taskQueryService.getTaskById(999));
+        assertThrows(TaskNotFoundException.class, () -> taskQueryService.getTaskById(999));
+    }
+
+    @Test
+    void getTasksThrowsForUnknownDueFilter() {
+        when(taskRepository.findAll()).thenReturn(List.of(createTask(1, "Write test cases")));
+
+        InvalidParameterException e = assertThrows(InvalidParameterException.class,
+                () -> taskQueryService.getTasks(null, null, "yesterday", null));
+
+        assertTrue(e.getMessage().contains("overdue, today, thisWeek"));
     }
 
     /**

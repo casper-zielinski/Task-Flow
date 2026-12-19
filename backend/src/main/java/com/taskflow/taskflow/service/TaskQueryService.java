@@ -6,10 +6,10 @@ import com.taskflow.taskflow.dto.TaskStatsResponse;
 import com.taskflow.taskflow.dto.Priority;
 import com.taskflow.taskflow.dto.Status;
 import com.taskflow.taskflow.entity.TaskEntity;
+import com.taskflow.taskflow.exception.InvalidParameterException;
+import com.taskflow.taskflow.exception.TaskNotFoundException;
 import com.taskflow.taskflow.repository.TaskRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -49,7 +49,7 @@ public class TaskQueryService {
      * @param due      only tasks matching this due date filter: {@code overdue}, {@code today} or {@code thisWeek}
      * @param search   only tasks whose title or description contains this text (case-insensitive)
      * @return the matching tasks
-     * @throws ResponseStatusException with status 400 if {@code due} has an unknown value
+     * @throws InvalidParameterException if {@code due} has an unknown value
      */
     public List<TaskResponse> getTasks(Status status, Priority priority, String due, String search) {
         LocalDate today = LocalDate.now();
@@ -68,12 +68,10 @@ public class TaskQueryService {
      *
      * @param id ID of the task
      * @return the task with its status history
-     * @throws ResponseStatusException with status 404 if no task with this ID exists
+     * @throws TaskNotFoundException if no task with this ID exists
      */
     public TaskDetailResponse getTaskById(Integer id) {
-        TaskEntity task = taskRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "Task with ID " + id + " was not found."));
+        TaskEntity task = taskRepository.findById(id).orElseThrow(() -> new TaskNotFoundException(id));
         return TaskDetailResponse.from(task);
     }
 
@@ -106,7 +104,7 @@ public class TaskQueryService {
                 LocalDate sunday = today.with(DayOfWeek.SUNDAY);
                 return dueDate != null && !dueDate.isBefore(monday) && !dueDate.isAfter(sunday);
             default:
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid value '" + due
+                throw new InvalidParameterException("Invalid value '" + due
                         + "' for parameter 'due'. Allowed values: overdue, today, thisWeek.");
         }
     }

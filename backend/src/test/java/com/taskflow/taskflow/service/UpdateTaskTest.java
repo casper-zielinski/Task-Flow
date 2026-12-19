@@ -34,6 +34,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import com.taskflow.taskflow.dto.FieldErrorResponse;
 import com.taskflow.taskflow.dto.Priority;
 import com.taskflow.taskflow.dto.Status;
 import com.taskflow.taskflow.dto.TaskResponse;
@@ -229,6 +230,16 @@ class UpdateTaskTest {
         assertThrows(InvalidTaskException.class, () -> service.updateTask(ID, input));
 
         verify(repository, never()).save(any(TaskEntity.class));
+    }
+
+    @Test
+    void severalInvalidFields_reportsAllOfThem() {
+        TaskUpdate input = new TaskUpdate(null, null, null, null, "abc");
+
+        InvalidTaskException e = assertThrows(InvalidTaskException.class, () -> service.updateTask(ID, input));
+
+        assertThat(e.getErrors()).extracting(FieldErrorResponse::field)
+                .containsExactly("title", "priority", "dueDate", "status");
     }
 
     @Test

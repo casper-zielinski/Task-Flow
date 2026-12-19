@@ -1,18 +1,19 @@
 package com.taskflow.taskflow.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
 
 /**
  * Error body as defined by the "Error" schema in openapi.yaml.
+ * {@code errors} is only present for validation errors.
  */
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-public class ErrorResponse {
-    private int status;
-    private String message;
+public record ErrorResponse(
+        int status,
+        String message,
+        @JsonInclude(JsonInclude.Include.NON_EMPTY) List<FieldErrorResponse> errors) {
+
+    public ErrorResponse(int status, String message) {
+        this(status, message, List.of());
+    }
 }

@@ -6,7 +6,8 @@ COPY mvnw pom.xml ./
 RUN sed -i 's/\r$//' mvnw && chmod +x mvnw && ./mvnw -B dependency:go-offline
 
 COPY src src
-RUN ./mvnw -B -DskipTests package
+# tests, Checkstyle and coverage run in the CI pipeline, the image only needs the JAR
+RUN ./mvnw -B -DskipTests -Dcheckstyle.skip -Djacoco.skip package
 
 FROM eclipse-temurin:21-jre-noble
 WORKDIR /app

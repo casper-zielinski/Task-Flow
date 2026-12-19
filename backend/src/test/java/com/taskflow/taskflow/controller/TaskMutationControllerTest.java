@@ -16,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.taskflow.taskflow.controller.mutations.TaskMutationController;
+import com.taskflow.taskflow.dto.FieldErrorResponse;
 import com.taskflow.taskflow.dto.Priority;
 import com.taskflow.taskflow.dto.Status;
 import com.taskflow.taskflow.dto.TaskInput;
@@ -84,14 +86,19 @@ class TaskMutationControllerTest {
     }
 
     @Test
-    void post_invalidInput_returns400ErrorSchema() throws Exception {
-        when(service.createTask(any(TaskInput.class)))
-                .thenThrow(new InvalidTaskException("Title must not be blank"));
+    void post_invalidInput_returns400WithFieldErrors() throws Exception {
+        when(service.createTask(any(TaskInput.class))).thenThrow(new InvalidTaskException(List.of(
+                new FieldErrorResponse("title", "must not be empty."),
+                new FieldErrorResponse("dueDate", "must be a valid date."))));
 
         ResultActions result = send(post("/tasks"), "{\"priority\":\"HOCH\"}");
 
         expectErrorSchema(result, 400);
-        result.andExpect(jsonPath("$.message").value("Title must not be blank"));
+        result.andExpect(jsonPath("$.message").value(InvalidTaskException.FIELDS_INVALID_MESSAGE))
+                .andExpect(jsonPath("$.errors.length()").value(2))
+                .andExpect(jsonPath("$.errors[0].field").value("title"))
+                .andExpect(jsonPath("$.errors[0].message").value("must not be empty."))
+                .andExpect(jsonPath("$.errors[1].field").value("dueDate"));
     }
 
     @Test
@@ -135,18 +142,19 @@ class TaskMutationControllerTest {
     @Test
     void put_unknownId_returns404ErrorSchema() throws Exception {
         when(service.updateTask(eq(999), any(TaskUpdate.class)))
-                .thenThrow(new TaskNotFoundException("Task with ID: 999 not found"));
+                .thenThrow(new TaskNotFoundException(999));
 
         ResultActions result = send(put("/tasks/999"), VALID_UPDATE);
 
         expectErrorSchema(result, 404);
-        result.andExpect(jsonPath("$.message").value("Task with ID: 999 not found"));
+        result.andExpect(jsonPath("$.message").value(new TaskNotFoundException(999).getMessage()))
+                .andExpect(jsonPath("$.errors").doesNotExist());
     }
 
     @Test
     void put_invalidInput_returns400ErrorSchema() throws Exception {
         when(service.updateTask(anyInt(), any(TaskUpdate.class)))
-                .thenThrow(new InvalidTaskException("Status must not be null"));
+                .thenThrow(new InvalidTaskException(List.of(new FieldErrorResponse("status", "is required."))));
 
         expectErrorSchema(send(put("/tasks/1"), "{\"title\":\"x\",\"priority\":\"HOCH\"}"), 400);
     }
@@ -179,7 +187,7 @@ class TaskMutationControllerTest {
 
     @Test
     void delete_unknownId_returns404ErrorSchema() throws Exception {
-        doThrow(new TaskNotFoundException("Task with ID: 999 not found")).when(service).deleteTask(999);
+        doThrow(new TaskNotFoundException(999)).when(service).deleteTask(999);
 
         expectErrorSchema(mockMvc.perform(delete("/tasks/999")), 404);
     }
