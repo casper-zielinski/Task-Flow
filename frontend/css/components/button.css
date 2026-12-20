@@ -25,3 +25,9 @@
   padding: var(--space-1) var(--space-2);
   font-size: var(--font-size-small);
 }
+
+/* A link that looks like a button, e.g. the backup download. */
+a.button {
+  color: inherit;
+  text-decoration: none;
+}

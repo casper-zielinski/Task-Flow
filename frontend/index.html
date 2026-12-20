@@ -12,33 +12,38 @@
   <main id="app" class="app">
     <header class="page-header">
       <h1>TaskFlow</h1>
-      <button type="button" class="button button--primary">Neue Aufgabe</button>
+      <div>
+        <a id="backup-link" class="button" download>Backup herunterladen</a>
+        <button type="button" class="button button--primary">Neue Aufgabe</button>
+      </div>
     </header>
 
-    <!-- Temporary static content to preview the CSS, replaced by real data later -->
-    <section class="banner" aria-label="Benachrichtigungen">
+    <!-- Shown by main.ts if tasks are overdue or due today -->
+    <section id="banner" class="banner" aria-label="Benachrichtigungen" hidden>
       <p class="banner__title">Achtung: Aufgaben brauchen Aufmerksamkeit</p>
-      <p>1 Aufgabe ist überfällig, 1 Aufgabe ist heute fällig.</p>
+      <p id="banner-text"></p>
     </section>
 
     <section class="stats" aria-label="Statistik">
       <div class="stat">
-        <p class="stat__value">5</p>
+        <p class="stat__value" id="stat-open">–</p>
         <p class="stat__label">Offen</p>
       </div>
       <div class="stat">
-        <p class="stat__value">2</p>
+        <p class="stat__value" id="stat-in-progress">–</p>
         <p class="stat__label">In Bearbeitung</p>
       </div>
       <div class="stat">
-        <p class="stat__value">8</p>
+        <p class="stat__value" id="stat-done">–</p>
         <p class="stat__label">Abgeschlossen</p>
       </div>
       <div class="stat stat--danger">
-        <p class="stat__value">1</p>
+        <p class="stat__value" id="stat-overdue">–</p>
         <p class="stat__label">Überfällig</p>
       </div>
     </section>
+
+    <!-- Temporary static content to preview the CSS, replaced by real data later -->
 
     <form class="toolbar" aria-label="Filter">
       <div class="field toolbar__search">
@@ -131,7 +136,7 @@
 
       <div class="field">
         <label class="field__label" for="task-title">Titel *</label>
-        <input id="task-title" name="title" type="text" required>
+        <input id="task-title" name="title" type="text" maxlength="100" required>
         <p class="field__error">Titel darf nicht leer sein.</p>
       </div>
       <div class="field">
