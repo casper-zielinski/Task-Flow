@@ -14,7 +14,7 @@
       <h1>TaskFlow</h1>
       <div>
         <a id="backup-link" class="button" download>Backup herunterladen</a>
-        <button type="button" class="button button--primary">Neue Aufgabe</button>
+        <button type="button" id="new-task-button" class="button button--primary">Neue Aufgabe</button>
       </div>
     </header>
 
@@ -43,9 +43,7 @@
       </div>
     </section>
 
-    <!-- Temporary static content to preview the CSS, replaced by real data later -->
-
-    <form class="toolbar" aria-label="Filter">
+    <form id="filters" class="toolbar" aria-label="Filter">
       <div class="field toolbar__search">
         <label class="field__label" for="filter-search">Suche</label>
         <input id="filter-search" type="search" placeholder="Titel oder Beschreibung">
@@ -80,69 +78,25 @@
       <button type="reset" class="button">Filter zurücksetzen</button>
     </form>
 
-    <section class="card-list">
-      <article class="card card--overdue">
-        <div class="card__header">
-          <h2 class="card__title">Write test cases</h2>
-          <span class="badge badge--high">HOCH</span>
-        </div>
-        <p class="card__description">Cover all six endpoints</p>
-        <div class="card__meta">
-          <span class="badge badge--status">OFFEN</span>
-          <span>Fällig: 10.12.2026 (überfällig)</span>
-        </div>
-        <div class="card__actions">
-          <button type="button" class="button button--small">Bearbeiten</button>
-          <button type="button" class="button button--small button--danger">Löschen</button>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card__header">
-          <h2 class="card__title">Build the frontend</h2>
-          <span class="badge badge--medium">MITTEL</span>
-        </div>
-        <p class="card__description">HTML, CSS and TypeScript</p>
-        <div class="card__meta">
-          <span class="badge badge--status">IN_BEARBEITUNG</span>
-          <span>Fällig: 20.12.2026</span>
-        </div>
-        <div class="card__actions">
-          <button type="button" class="button button--small">Bearbeiten</button>
-          <button type="button" class="button button--small button--danger">Löschen</button>
-        </div>
-      </article>
-
-      <article class="card">
-        <div class="card__header">
-          <h2 class="card__title">Set up CI pipeline</h2>
-          <span class="badge badge--low">NIEDRIG</span>
-        </div>
-        <div class="card__meta">
-          <span class="badge badge--status">ABGESCHLOSSEN</span>
-        </div>
-        <div class="card__actions">
-          <button type="button" class="button button--small">Bearbeiten</button>
-          <button type="button" class="button button--small button--danger">Löschen</button>
-        </div>
-      </article>
-    </section>
+    <!-- Filled by main.ts -->
+    <section id="task-list" class="card-list" aria-label="Aufgaben"></section>
+    <p id="task-list-message" hidden></p>
   </main>
 
-  <!-- Temporary static dialogs to preview the CSS, filled and opened by TypeScript later -->
+  <!-- Dialogs: filled and opened by main.ts -->
   <dialog id="task-form-dialog" class="dialog" aria-labelledby="task-form-title">
-    <form class="dialog__form" method="dialog" novalidate>
+    <form id="task-form" class="dialog__form" method="dialog" novalidate>
       <h2 class="dialog__title" id="task-form-title">Neue Aufgabe</h2>
 
       <div class="field">
         <label class="field__label" for="task-title">Titel *</label>
         <input id="task-title" name="title" type="text" maxlength="100" required>
-        <p class="field__error">Titel darf nicht leer sein.</p>
+        <p class="field__error" id="error-title"></p>
       </div>
       <div class="field">
         <label class="field__label" for="task-description">Beschreibung</label>
         <textarea id="task-description" name="description" rows="3"></textarea>
-        <p class="field__error"></p>
+        <p class="field__error" id="error-description"></p>
       </div>
       <div class="field">
         <label class="field__label" for="task-priority">Priorität *</label>
@@ -151,7 +105,7 @@
           <option value="MITTEL" selected>Mittel</option>
           <option value="NIEDRIG">Niedrig</option>
         </select>
-        <p class="field__error"></p>
+        <p class="field__error" id="error-priority"></p>
       </div>
       <div class="field">
         <label class="field__label" for="task-status">Status *</label>
@@ -160,14 +114,15 @@
           <option value="IN_BEARBEITUNG">In Bearbeitung</option>
           <option value="ABGESCHLOSSEN">Abgeschlossen</option>
         </select>
-        <p class="field__error"></p>
+        <p class="field__error" id="error-status"></p>
       </div>
       <div class="field">
         <label class="field__label" for="task-due-date">Fälligkeitsdatum</label>
         <input id="task-due-date" name="dueDate" type="date">
-        <p class="field__error"></p>
+        <p class="field__error" id="error-dueDate"></p>
       </div>
 
+      <p class="field__error" id="task-form-error"></p>
       <div class="dialog__footer">
         <button type="submit" class="button" formnovalidate value="cancel">Abbrechen</button>
         <button type="submit" class="button button--primary" value="save">Speichern</button>
@@ -177,35 +132,26 @@
 
   <dialog id="task-detail-dialog" class="dialog" aria-labelledby="task-detail-title">
     <div class="dialog__form">
-      <h2 class="dialog__title" id="task-detail-title">Write test cases</h2>
+      <h2 class="dialog__title" id="task-detail-title"></h2>
 
       <dl class="dialog__details">
         <dt>Beschreibung</dt>
-        <dd>Cover all six endpoints</dd>
+        <dd id="detail-description"></dd>
         <dt>Priorität</dt>
-        <dd><span class="badge badge--high">HOCH</span></dd>
+        <dd id="detail-priority"></dd>
         <dt>Status</dt>
-        <dd><span class="badge badge--status">IN_BEARBEITUNG</span></dd>
+        <dd id="detail-status"></dd>
         <dt>Fällig am</dt>
-        <dd>15.11.2026</dd>
+        <dd id="detail-due"></dd>
         <dt>Erstellt am</dt>
-        <dd>28.10.2026, 09:30</dd>
+        <dd id="detail-created"></dd>
         <dt>Letzte Statusänderung</dt>
-        <dd>29.10.2026, 14:00</dd>
+        <dd id="detail-changed"></dd>
       </dl>
 
       <section aria-labelledby="task-history-title">
         <h3 id="task-history-title">Statushistorie</h3>
-        <ol class="history">
-          <li class="history__item">
-            <span class="badge badge--status">OFFEN</span>
-            <span>28.10.2026, 09:30</span>
-          </li>
-          <li class="history__item">
-            <span class="badge badge--status">IN_BEARBEITUNG</span>
-            <span>29.10.2026, 14:00</span>
-          </li>
-        </ol>
+        <ol id="detail-history" class="history"></ol>
       </section>
 
       <form class="dialog__footer" method="dialog">
@@ -217,7 +163,7 @@
   <dialog id="confirm-delete-dialog" class="dialog" aria-labelledby="confirm-delete-title">
     <form class="dialog__form" method="dialog">
       <h2 class="dialog__title" id="confirm-delete-title">Aufgabe löschen?</h2>
-      <p>Die Aufgabe „Write test cases“ wird endgültig gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+      <p id="confirm-delete-text"></p>
       <div class="dialog__footer">
         <button type="submit" class="button" value="cancel">Abbrechen</button>
         <button type="submit" class="button button--danger" value="delete">Löschen</button>
