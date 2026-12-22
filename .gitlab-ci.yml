@@ -8,7 +8,7 @@ backend-test:
   stage: test
   image: eclipse-temurin:21-jdk-noble
 
-  # TaskflowApplicationTests (@SpringBootTest) needs a real PostgreSQL database
+  # the integration tests (*IT) need a real PostgreSQL database
   services:
     - name: postgres:17.7
       alias: postgres

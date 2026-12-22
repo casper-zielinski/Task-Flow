@@ -15,7 +15,7 @@ jobs:
       run:
         working-directory: backend
 
-    # TaskflowApplicationTests (@SpringBootTest) needs the database from application.properties
+    # the integration tests (*IT) need the database from application.properties
     services:
       postgres:
         image: postgres:17.7

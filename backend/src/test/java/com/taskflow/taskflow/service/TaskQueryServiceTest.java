@@ -27,7 +27,7 @@ import com.taskflow.taskflow.repository.TaskRepository;
 
 /**
  * Parameter checks of TaskQueryService without a database. Filtering, sorting and paging
- * against the database are covered by TaskQueryServiceDatabaseTest.
+ * against the database are covered by TaskQueryServiceDatabaseIT.
  */
 @ExtendWith(MockitoExtension.class)
 class TaskQueryServiceTest {

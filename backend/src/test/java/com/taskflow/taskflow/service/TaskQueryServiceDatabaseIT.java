@@ -32,7 +32,7 @@ import jakarta.persistence.EntityManager;
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(TaskQueryService.class)
-class TaskQueryServiceDatabaseTest {
+class TaskQueryServiceDatabaseIT {
 
     private static final LocalDate TODAY = LocalDate.now();
 
@@ -77,7 +77,7 @@ class TaskQueryServiceDatabaseTest {
                 .toList();
     }
 
-    // ---------- sorting ----------
+    // sorting 
 
     @Test
     void noFilters_sortsByPriorityThenDueDateWithoutDueDateLast() {
@@ -91,7 +91,7 @@ class TaskQueryServiceDatabaseTest {
                 "hoch-today", "hoch-in-3-days", "hoch-no-date", "mittel-no-date", "niedrig-today");
     }
 
-    // ---------- filters ----------
+    //  filters 
 
     @Test
     void statusFilter_returnsOnlyThatStatus() {
@@ -166,7 +166,7 @@ class TaskQueryServiceDatabaseTest {
         assertThat(titles(Status.OFFEN, Priority.HOCH, "today", "login")).containsExactly("match");
     }
 
-    // ---------- pagination ----------
+    //  pagination 
 
     @Test
     void pagination_returnsRequestedPageAndTotalCount() {
@@ -210,7 +210,7 @@ class TaskQueryServiceDatabaseTest {
         assertThat(service.getTasks(null, null, null, null, 0, 500).getContent()).hasSize(1);
     }
 
-    // ---------- statistics ----------
+    // statistics
 
     @Test
     void stats_countsPerStatusAndOverdue() {
@@ -237,7 +237,7 @@ class TaskQueryServiceDatabaseTest {
         assertThat(stats.overdue()).isZero();
     }
 
-    // ---------- indexes (quality goal 2) ----------
+    //  indexes (quality goal 2) 
 
     @Test
     void indexesExistForFilterAndJoinColumns() {
