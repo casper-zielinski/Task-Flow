@@ -84,4 +84,18 @@ class TaskApiIT {
         assertThat(detail.get("statusHistory").size()).isEqualTo(1);
         assertThat(detail.get("statusHistory").get(0).get("status").asString()).isEqualTo("OFFEN");
     }
+
+    // Mutant: .exposedHeaders("X-Total-Count") removed from CorsConfig.
+    @Test
+    void listTasks_exposesTotalCountHeaderForTheFrontend() throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(uri("/tasks"))
+                .header("Origin", "http://localhost:3000")
+                .GET().build();
+
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("X-Total-Count")).isPresent();
+        assertThat(response.headers().firstValue("Access-Control-Expose-Headers")).hasValue("X-Total-Count");
+    }
 }
